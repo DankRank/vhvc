@@ -177,13 +177,12 @@ jam:
 #define BRANCH(cond) do { \
 	pc++; \
 	if (cond) { \
+		if (interrupt_pending) \
+			CIRQ(); \
 		READ(pc); \
 		if ((pc+int8_t(b1) ^ pc) & 0x100) { \
+			CIRQ(); \
 			READ(pc&0xFF00 | (pc+int8_t(b1))&0xFF); \
-			CIRQ(); \
-		} else { \
-			interrupt_pending = false; /* FIXME: this is almost certainly wrong */ \
-			CIRQ(); \
 		} \
 		pc += int8_t(b1); \
 	} \
