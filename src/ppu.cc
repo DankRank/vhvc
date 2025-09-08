@@ -433,15 +433,16 @@ void do_cycle() {
 	}
 }
 uint8_t reg_read(int reg) {
-	if (bus_inspect)
-		return iobus;
-	iobus_last_update = cpu_cycle;
+	if (!bus_inspect)
+		iobus_last_update = cpu_cycle;
 	switch (reg) {
 	case PPUSTATUS:
 		iobus = (int)in_vblank<<7 | (int)obj0_hit<<6 | (int)obj_overflow<<5 | iobus&0x1F;
-		in_vblank = false;
-		cpu::set_nmi(false);
-		write_latch = false;
+		if (!bus_inspect) {
+			in_vblank = false;
+			cpu::set_nmi(false);
+			write_latch = false;
+		}
 		// TODO: add the race condition
 		break;
 	case OAMDATA:
@@ -455,14 +456,17 @@ uint8_t reg_read(int reg) {
 			iobus = read_buffer;
 		else
 			iobus = palette[addr & 0x1F] | iobus&0xC0;
-		{
-			inspect_lock lk; // FIXME: it should interact with rendering reads somehow
-			read_buffer = ppu_read(addr);
+		if (!bus_inspect) {
+			{
+				inspect_lock lk; // FIXME: it should interact with rendering reads somehow
+				read_buffer = ppu_read(addr);
+			}
+			v = (v + (vertical_increment ? 32 : 1)) & 0x7FFF;
 		}
-		v = (v + (vertical_increment ? 32 : 1))&0x7FFF;
 		break;
 	}
-	ppudebug::on_reg_read(reg, iobus);
+	if (!bus_inspect)
+		ppudebug::on_reg_read(reg, iobus);
 	return iobus;
 }
 void reg_write(int reg, uint8_t data) {
