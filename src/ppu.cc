@@ -280,6 +280,7 @@ static void do_vram_reads() {
 				(which_byte ? obj_bits1 : obj_bits0)[obj_num] = bits;
 				if (dot == 320)
 					render_obj_line();
+				oamaddr = 0;
 			} else { // get bg tile
 				int tile = tile_buf;
 				int y = (v>>12)&7;
