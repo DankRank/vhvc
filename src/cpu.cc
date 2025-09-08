@@ -189,7 +189,7 @@ jam:
 	} \
 } while(0)
 #define ADDER(i, j, k) do { \
-	tmp = i + j + (int)k; \
+	tmp = (i) + j + (int)k; \
 	C = tmp & 0x100; \
 	tmp &= 0xFF; \
 	SETNZ(tmp); \
