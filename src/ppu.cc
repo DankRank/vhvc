@@ -302,6 +302,7 @@ static void do_vram_reads() {
 }
 static void do_draw() {
 	if (line < 240 || line == 261) {
+		// TODO: how much of this is actually enabled on 261?
 		if (dot >= 1 && dot <= 256) {
 			// FIXME: i'm not sure on the timing of checking the enable bits and the fine x
 			uint8_t bg = bg_shiftreg>>(60-4*x_fine) & 15;
@@ -322,7 +323,7 @@ static void do_draw() {
 		}
 		if (dot >= 0+2 && dot <= 254+2) {
 			if (obj_out[dot-2] & 0x40) {
-				if (!obj0_hit) {
+				if (!obj0_hit && line != 261) {
 					ppudebug::put_event(0x00FF00);
 					obj0_hit = true;
 				}
