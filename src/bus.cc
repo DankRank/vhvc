@@ -79,6 +79,8 @@ uint8_t cpu_read_basic(uint16_t addr) {
 }
 #define IS_GET() (!(cpu_cycle & 1))
 #define IS_PUT() (cpu_cycle & 1)
+#define CPU_READ(addr) (cpu::data_bus = cpu_read((addr)))
+#define CPU_WRITE(addr, data) cpu_write((addr), (cpu::data_bus = (data)))
 uint8_t cpu_read(uint16_t addr) {
 	uint8_t rv = cpu_read_basic(addr);
 	if (!bus_inspect) {
@@ -109,7 +111,7 @@ uint8_t cpu_read(uint16_t addr) {
 					break;
 				case DMC_STATE_READ:
 					if (IS_GET()) {
-						apu::dma_finish(cpu_read(apu::dma_addr()));
+						apu::dma_finish(CPU_READ(apu::dma_addr()));
 						cycle_used_up = true;
 						dmc_dma = DMC_STATE_NONE;
 					}
@@ -123,14 +125,14 @@ uint8_t cpu_read(uint16_t addr) {
 					break;
 				case OAM_STATE_READ:
 					if (!cycle_used_up && IS_GET()) {
-						oam_buf = cpu_read(oam_dma_page << 8 | oam_lo);
+						oam_buf = CPU_READ(oam_dma_page << 8 | oam_lo);
 						cycle_used_up = true;
 						oam_dma = OAM_STATE_WRITE;
 					}
 					break;
 				case OAM_STATE_WRITE:
 					if (!cycle_used_up && IS_PUT()) {
-						cpu_write(0x2004, oam_buf);
+						CPU_WRITE(0x2004, oam_buf);
 						cycle_used_up = true;
 						if (++oam_lo == 0) {
 							oam_dma = OAM_STATE_NONE;
@@ -141,9 +143,9 @@ uint8_t cpu_read(uint16_t addr) {
 					break;
 				}
 				if (!cycle_used_up)
-					cpu_read(addr);
+					CPU_READ(addr);
 			}
-			rv = cpu_read(addr);
+			rv = CPU_READ(addr);
 			in_dma = false;
 		}
 	}
