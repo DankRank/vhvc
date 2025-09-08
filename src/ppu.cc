@@ -321,7 +321,10 @@ static void do_draw() {
 		}
 		if (dot >= 0+2 && dot <= 254+2) {
 			if (obj_out[dot-2] & 0x40) {
-				obj0_hit = true;
+				if (!obj0_hit) {
+					ppudebug::put_event(0x00FF00);
+					obj0_hit = true;
+				}
 				obj_out[dot-2] &= 0x1F;
 			}
 		}
