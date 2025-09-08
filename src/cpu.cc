@@ -292,8 +292,8 @@ jam:
 		case 0x9E: val = x;              UNSTABLESTORE_ABi(y); break; // SHX aby
 
 		// unstable ops
-		case 0x8B: pc++; SETNZ(a); a = (a | ane_magic) & x & b1; break; // ANE imm
-		case 0xAB: pc++; SETNZ(a); a = x = (a | lax_magic) & b1; break; // LAX imm
+		case 0x8B: pc++; a = (a | ane_magic) & x & b1; SETNZ(a); break; // ANE imm
+		case 0xAB: pc++; a = x = (a | lax_magic) & b1; SETNZ(a); break; // LAX imm
 
 		RMW_ALL(0x00, ASL(val), ORA());  // ASL 0x06 0x0E 0x16 0x1E SLO 0x03 0x07 0x0F 0x13 0x17 0x1B 0x1F
 		RMW_ALL(0x20, ROL(val), AND());  // ROL 0x26 0x2E 0x36 0x3E RLA 0x23 0x27 0x2F 0x33 0x37 0x3B 0x3F
