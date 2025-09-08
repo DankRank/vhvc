@@ -7,6 +7,7 @@ namespace vhvc {
 }
 namespace vhvc::ppu {
 uint8_t iobus = 0;
+uint32_t iobus_last_update = 0;
 bool vertical_increment = false;
 bool obj_pattern = false;
 bool bg_pattern = false;
@@ -423,10 +424,18 @@ void do_cycle() {
 	}
 	update_flags();
 	advance_dot_clock();
+
+	// decay the iobus
+	// 655360 CPU cycles is around twenty frames (22 on NTSC, 19 on PAL)
+	if (cpu_cycle - iobus_last_update > 655360) {
+		iobus_last_update = cpu_cycle;
+		iobus = 0x00;
+	}
 }
 uint8_t reg_read(int reg) {
 	if (bus_inspect)
 		return iobus;
+	iobus_last_update = cpu_cycle;
 	switch (reg) {
 	case PPUSTATUS:
 		iobus = (int)in_vblank<<7 | (int)obj0_hit<<6 | (int)obj_overflow<<5 | iobus&0x1F;
@@ -457,6 +466,7 @@ uint8_t reg_read(int reg) {
 	return iobus;
 }
 void reg_write(int reg, uint8_t data) {
+	iobus_last_update = cpu_cycle;
 	ppudebug::on_reg_write(reg, data);
 	iobus = data;
 	switch (reg) {

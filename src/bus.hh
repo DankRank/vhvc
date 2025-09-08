@@ -26,6 +26,7 @@ namespace vhvc {
 	void bus_reset();
 
 	extern uint8_t cpu_ram[2048];
+	extern uint32_t cpu_cycle;
 	void trigger_dmc_dma();
 	uint8_t cpu_read(uint16_t addr);
 	void cpu_write(uint16_t addr, uint8_t data);

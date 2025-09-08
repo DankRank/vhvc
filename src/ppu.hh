@@ -2,7 +2,8 @@
 #define VHVC_PPU
 #include "common.hh"
 namespace vhvc::ppu {
-	extern uint8_t iobus ;
+	extern uint8_t iobus;
+	extern uint32_t iobus_last_update;
 	extern bool vertical_increment;
 	extern bool obj_pattern;
 	extern bool bg_pattern;
