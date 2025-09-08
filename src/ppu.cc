@@ -6,6 +6,7 @@ namespace vhvc {
 	extern bool run_cpu; // FIXME: move this to some header
 }
 namespace vhvc::ppu {
+bool warmup = false;
 uint8_t iobus = 0;
 uint32_t iobus_last_update = 0;
 bool vertical_increment = false;
@@ -85,7 +86,7 @@ void reset() {
 	odd_frame = false;
 	line = dot = 0;
 	read_buffer = 0;
-	// TODO: implement warm-up?
+	warmup = true;
 }
 
 static void do_oam_eval_write_cycle() {
@@ -395,6 +396,7 @@ static void update_flags() {
 		cpu::set_nmi(false);
 		obj0_hit = false;
 		obj_overflow = false;
+		warmup = false;
 	}
 }
 
@@ -471,8 +473,10 @@ uint8_t reg_read(int reg) {
 }
 void reg_write(int reg, uint8_t data) {
 	iobus_last_update = cpu_cycle;
-	ppudebug::on_reg_write(reg, data);
 	iobus = data;
+	if (warmup)
+		return;
+	ppudebug::on_reg_write(reg, data);
 	switch (reg) {
 	case PPUCTRL:
 		t = t&0x73FF | data<<10 & 0x0C00;

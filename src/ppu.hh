@@ -2,6 +2,7 @@
 #define VHVC_PPU
 #include "common.hh"
 namespace vhvc::ppu {
+	extern bool warmup;
 	extern uint8_t iobus;
 	extern uint32_t iobus_last_update;
 	extern bool vertical_increment;
