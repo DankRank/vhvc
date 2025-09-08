@@ -1,6 +1,11 @@
 #include "input.hh"
+#include "cpudebug.hh"
+#include "cpu.hh"
 #include "imgui.h"
 #include "imgui_internal.h" /* for ArrowButtonEx */
+namespace vhvc {
+	extern bool run_cpu; // FIXME: move this to some header
+}
 namespace vhvc {
 
 // Family BASIC Keyboard
@@ -382,6 +387,10 @@ static uint8_t joy2_shiftreg = 0;
 uint8_t read_4016() {
 	uint8_t rv = joy1_shiftreg & 1;
 	joy1_shiftreg >>= 1;
+	if (rv && cpudebug::break_on_input) {
+		cpu::exit_requested = true;
+		run_cpu = false;
+	}
 	return rv;
 }
 uint8_t read_4017() {
@@ -389,6 +398,10 @@ uint8_t read_4017() {
 	joy2_shiftreg >>= 1;
 	if (famikey_connected)
 		rv |= famikey_read();
+	if (rv && cpudebug::break_on_input) {
+		cpu::exit_requested = true;
+		run_cpu = false;
+	}
 	return rv;
 }
 void write_4016(uint8_t data) {

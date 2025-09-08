@@ -11,5 +11,6 @@ namespace vhvc::cpudebug {
 	extern bool show_cpu_state;
 	extern bool show_cpu_memory;
 	void gui();
+	extern bool break_on_input;
 }
 #endif

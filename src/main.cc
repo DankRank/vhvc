@@ -214,6 +214,7 @@ void events() {
 				cpudebug::is_debugging = cpudebug::nestest || cpudebug::log_intr;
 			if (ImGui::MenuItem("Trace Interrupts", nullptr, &cpudebug::log_intr))
 				cpudebug::is_debugging = cpudebug::nestest || cpudebug::log_intr;
+			ImGui::MenuItem("Break on Input", nullptr, &cpudebug::break_on_input);
 			ImGui::EndMenu();
 		}
 		if (ImGui::BeginMenu("PPU")) {

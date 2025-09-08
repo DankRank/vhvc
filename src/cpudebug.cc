@@ -210,4 +210,5 @@ void gui() {
 		ImGui::End();
 	}
 }
+bool break_on_input = false;
 }
