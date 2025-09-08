@@ -454,7 +454,7 @@ uint8_t reg_read(int reg) {
 		if (addr < 0x3F00)
 			iobus = read_buffer;
 		else
-			iobus = palette[addr & 0x1F];
+			iobus = palette[addr & 0x1F] | iobus&0xC0;
 		{
 			inspect_lock lk; // FIXME: it should interact with rendering reads somehow
 			read_buffer = ppu_read(addr);
