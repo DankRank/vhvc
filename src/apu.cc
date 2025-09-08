@@ -426,6 +426,7 @@ uint8_t read_4015() {
 		(pulse2.lc.counter ? 2 : 0) |
 		(triangle.lc.counter ? 4 : 0) |
 		(noise.lc.counter ? 8 : 0) |
+		// (dmc.remaining > 0 ? 0x10 : 0) | // FIXME: this breaks AccuracyCoin on startup
 		(cpu::data_bus & 0x20) |
 		(fcirq ? 0x40 : 0) |
 		(irq_status(IRQ_DMC) ? 0x80 : 0);
