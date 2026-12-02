@@ -68,6 +68,9 @@ NesFile::NesFile(std::vector<uint8_t>&& a_buf) :buf(a_buf) {
 	if (is_ines && mapper>>4 == 13) { // CPROM
 		chrram_size = 16384;
 	}
+	if (is_ines && mapper>>4 == 28) { // Action 53
+		chrram_size = 32768;
+	}
 
 	if (!split_span(sp, prgrom_size(header.data()), prgrom))
 		return;

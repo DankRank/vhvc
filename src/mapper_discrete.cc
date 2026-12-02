@@ -308,4 +308,69 @@ struct Action52 : BasicMapper {
 	Action52(NesFile& nf) :BasicMapper(nf) {}
 };
 DECLARE_MAPPER(Action52)
+struct Action53 : BasicMapper {
+	uint8_t cur_reg = 0;
+	uint8_t mirroring_mode = 0;
+	uint8_t chr_bank = 0;
+	uint8_t prg_inner = 0;
+	uint8_t prg_outer = 0;
+	uint8_t prg_mode = 0;
+	uint8_t prg_size = 0;
+
+	void poweron() {
+		prg_outer = 0xff;
+		prg_mode = 0;
+		prg_size = 0;
+		chrram_check();
+		refresh();
+	}
+	void refresh() {
+		constexpr int mirroring_modes[4] = { MIRRORING_SCREENA, MIRRORING_SCREENB, MIRRORING_VERTICAL, MIRRORING_HORIZONTAL };
+
+		if (prg_mode & 2) { // UxROM
+			int inner_mask = (2<<prg_size) - 1;
+			int bank = prg_outer<<1 & ~inner_mask | prg_inner & inner_mask;
+			int fixed_bank = prg_outer<<1 | prg_mode&1;
+			set_prg16k(prg_mode&1 ^ 1, nf->get_prg16k(bank));
+			set_prg16k(prg_mode&1,     nf->get_prg16k(fixed_bank));
+		} else { // AxROM
+			int inner_mask = (1<<prg_size) - 1;
+			int bank = prg_outer & ~inner_mask | prg_inner & inner_mask;
+			set_prg32k(nf->get_prg32k(bank));
+		}
+		set_chr8k(nf->get_chr8k(chr_bank));
+		set_mirroring(mirroring_modes[mirroring_mode]);
+	}
+	void cpu_write(uint16_t addr, uint8_t data) {
+		BasicMapper::cpu_write(addr, data);
+		if ((addr & 0xF000) == 0x5000) {
+			cur_reg = data & 0x81;
+		}
+		if (addr & 0x8000) {
+			switch (cur_reg) {
+			case 0x00: // CHR bank
+				if ((mirroring_mode & 2) == 0)
+					mirroring_mode = data>>4 & 1;
+				chr_bank = 0;
+				break;
+			case 0x01: // inner bank
+				if ((mirroring_mode & 2) == 0)
+					mirroring_mode = data>>4 & 1;
+				prg_inner = data & 15;
+				break;
+			case 0x80: // mode
+				mirroring_mode = data & 3;
+				prg_mode = data>>2 & 3;
+				prg_size = data>>4 & 3;
+				break;
+			case 0x81: // outer bank
+				prg_outer = data;
+				break;
+			}
+			refresh();
+		}
+	}
+	Action53(NesFile& nf) :BasicMapper(nf) {}
+};
+DECLARE_MAPPER(Action53)
 }
